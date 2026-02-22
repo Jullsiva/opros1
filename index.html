@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Что было дальше? · Опрос 1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        body {
+            background: #E4DACD;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .poll-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 750px;
+            padding: 30px;
+        }
+        .question {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 20px;
+            background: #E4DACD;
+            padding: 15px;
+            border-radius: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #f9f7f3;
+            padding: 12px 15px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .option-item:hover {
+            border-color: #C69977;
+            background: #fff;
+        }
+        .option-item input[type="radio"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #4D91BE;
+            border-radius: 50%;
+            margin-top: 3px;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option-item input[type="radio"]:checked {
+            background: #4D91BE;
+            border-color: #4D91BE;
+            box-shadow: inset 0 0 0 4px white;
+        }
+        .option-item label {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #2c3e50;
+            cursor: pointer;
+            flex: 1;
+        }
+        .btn {
+            background: #4D91BE;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:hover {
+            background: #396688;
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            background: #b0bec5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .results {
+            margin-top: 20px;
+            display: none;
+        }
+        .cta {
+            color: #396688;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .cta small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #C69977;
+            display: block;
+            margin-top: 5px;
+        }
+        .total-respondents {
+            background: #E4DACD;
+            padding: 10px 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #396688;
+        }
+        .chart-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas {
+            width: 200px;
+            height: 200px;
+            max-width: 100%;
+            border-radius: 15px;
+            background: #f8f9fa;
+            padding: 10px;
+        }
+        .legend {
+            flex: 1;
+            min-width: 250px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin-bottom: 5px;
+            background: #f1f3f5;
+        }
+        .legend-item.user-choice {
+            background: #C69977;
+            color: white;
+            font-weight: 600;
+        }
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .legend-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            flex: 1;
+        }
+        .legend-percent {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .user-choice .legend-percent {
+            color: white;
+        }
+        .user-badge {
+            background: #396688;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 30px;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+        .footer-cta {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4D91BE;
+            border-top: 2px dashed #E4DACD;
+            padding-top: 20px;
+        }
+        .hidden-iframe {
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            color: #396688;
+            font-weight: 500;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="poll-container" id="pollContainer">
+        <!-- Секция вопроса (пока не проголосовал) -->
+        <div id="questionSection">
+            <div class="question">Как считаешь, что было дальше?</div>
+            <form id="pollForm" action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSdnX_4Q28447GISAUG48Mg40duqOAyAGL8V_hhoAhoXv5OUuQ/formResponse" method="POST" target="hidden_iframe">
+                <div class="options">
+                    <div class="option-item">
+                        <input type="radio" name="entry.60773265" id="opt1" value="Команда решила, что раз все всё обсудили, то можно не торопиться — интеграционные риски всплыли только ближе к релизу, но к тому моменту уже были готовы решения." required>
+                        <label for="opt1">Команда решила, что раз все всё обсудили, то можно не торопиться — интеграционные риски всплыли только ближе к релизу, но к тому моменту уже были готовы решения.</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" name="entry.60773265" id="opt2" value="После обсуждения Саша сразу завёл задачу на анализ логов, Маша занялась коммуникацией со смежниками, а Кирилл каждый вечер обновлял статус для Лены.">
+                        <label for="opt2">После обсуждения Саша сразу завёл задачу на анализ логов, Маша занялась коммуникацией со смежниками, а Кирилл каждый вечер обновлял статус для Лены.</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" name="entry.60773265" id="opt3" value="В трекере так и не появилось ни одной задачи: все обсудили, но никто не зафиксировал конкретные действия.">
+                        <label for="opt3">В трекере так и не появилось ни одной задачи: все обсудили, но никто не&nbsp;зафиксировал конкретные действия.</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" name="entry.60773265" id="opt4" value="После встречи Кирилл отправил протокол с договорённостями, команда синхронизировалась по задачам, риски сразу внесли в отдельный список для регулярного мониторинга.">
+                        <label for="opt4">После встречи Кирилл отправил протокол с договорённостями, команда синхронизировалась по задачам, риски сразу внесли в отдельный список для регулярного мониторинга.</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn" id="submitBtn">Ответить</button>
+            </form>
+        </div>
+
+        <!-- Секция результатов (показывается после голосования) -->
+        <div id="resultsSection" style="display: none;">
+            <div class="cta" id="cta1">Посмотри, сколько людей считают также!</div>
+            <div class="total-respondents" id="totalRespondents">Загрузка статистики...</div>
+            <div class="chart-container">
+                <canvas id="pieChart" width="200" height="200"></canvas>
+                <div class="legend" id="legend"></div>
+            </div>
+            <div class="footer-cta" id="cta2">Пройди курс и узнай, кто оказался прав!</div>
+        </div>
+    </div>
+
+    <!-- Невидимый iframe для отправки формы без перезагрузки -->
+    <iframe name="hidden_iframe" class="hidden-iframe"></iframe>
+
+    <script>
+        (function() {
+            // ---------- НАСТРОЙКИ ОПРОСА 1 ----------
+            const POLL_KEY = 'voted_poll1';
+            const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRcwIkeVUImehkOygN1ietq7kcBI6POVNeU7BZinxnMpTfQ-1VZ9wUvKPd1QrzgxORJMq763qm-WL1b/pub?output=csv&gid=820147528';
+            const FORM_ENTRY = 'entry.60773265';
+            // Варианты ответов (в том же порядке, что и в форме) — уже без нумерации
+            const OPTIONS = [
+                "Команда решила, что раз все всё обсудили, то можно не торопиться — интеграционные риски всплыли только ближе к релизу, но к тому моменту уже были готовы решения.",
+                "После обсуждения Саша сразу завёл задачу на анализ логов, Маша занялась коммуникацией со смежниками, а Кирилл каждый вечер обновлял статус для Лены.",
+                "В трекере так и не появилось ни одной задачи: все обсудили, но никто не зафиксировал конкретные действия.",
+                "После встречи Кирилл отправил протокол с договорённостями, команда синхронизировалась по задачам, риски сразу внесли в отдельный список для регулярного мониторинга."
+            ];
+            const CTA1 = "Посмотри, сколько людей считают также!";
+            const CTA2 = "Пройди курс и узнай, кто оказался прав!";
+
+            // Элементы DOM
+            const questionSection = document.getElementById('questionSection');
+            const resultsSection = document.getElementById('resultsSection');
+            const pollForm = document.getElementById('pollForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const cta1El = document.getElementById('cta1');
+            const cta2El = document.getElementById('cta2');
+            const totalSpan = document.getElementById('totalRespondents');
+            const canvas = document.getElementById('pieChart');
+            const legendDiv = document.getElementById('legend');
+
+            // Устанавливаем тексты призывов
+            cta1El.textContent = CTA1;
+            cta2El.textContent = CTA2;
+
+            // Проверяем, голосовал ли пользователь ранее
+            let voted = localStorage.getItem(POLL_KEY);
+            let userChoiceText = localStorage.getItem(POLL_KEY + '_choice');
+
+            if (voted) {
+                questionSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+                loadStats();
+            } else {
+                questionSection.style.display = 'block';
+                resultsSection.style.display = 'none';
+            }
+
+            // Обработка отправки формы
+            pollForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const selectedRadio = document.querySelector('input[name="' + FORM_ENTRY + '"]:checked');
+                if (!selectedRadio) {
+                    alert('Пожалуйста, выберите вариант ответа.');
+                    return;
+                }
+
+                const choiceText = selectedRadio.value;
+                localStorage.setItem(POLL_KEY, 'true');
+                localStorage.setItem(POLL_KEY + '_choice', choiceText);
+
+                pollForm.target = 'hidden_iframe';
+                pollForm.submit();
+
+                questionSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+
+                setTimeout(loadStats, 2000);
+            });
+
+            function loadStats() {
+                totalSpan.textContent = 'Загрузка статистики...';
+                legendDiv.innerHTML = '<div class="loading">⏳ Получение данных...</div>';
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const url = CSV_URL + '&_=' + new Date().getTime();
+
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) throw new Error('Ошибка загрузки');
+                        return response.text();
+                    })
+                    .then(csvText => {
+                        const lines = csvText.split('\n').filter(line => line.trim() !== '');
+                        if (lines.length < 2) {
+                            throw new Error('Недостаточно данных');
+                        }
+
+                        const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+                        let answerColIndex = 1;
+                        for (let i = 0; i < headers.length; i++) {
+                            if (headers[i].includes('Как считаешь') || headers[i].includes('дальше')) {
+                                answerColIndex = i;
+                                break;
+                            }
+                        }
+
+                        const counts = new Array(OPTIONS.length).fill(0);
+                        let total = 0;
+
+                        for (let i = 1; i < lines.length; i++) {
+                            const line = lines[i];
+                            const values = parseCSVLine(line);
+                            if (values.length <= answerColIndex) continue;
+                            let answer = values[answerColIndex].replace(/^"|"$/g, '').trim();
+                            for (let j = 0; j < OPTIONS.length; j++) {
+                                if (answer === OPTIONS[j]) {
+                                    counts[j]++;
+                                    total++;
+                                    break;
+                                }
+                            }
+                        }
+
+                        const userChoice = localStorage.getItem(POLL_KEY + '_choice');
+                        totalSpan.textContent = `Всего ответило: ${total} человек`;
+                        drawPieChart(counts, total, OPTIONS, userChoice);
+                    })
+                    .catch(error => {
+                        console.error(error);
+                        totalSpan.textContent = 'Не удалось загрузить статистику';
+                        legendDiv.innerHTML = '<div style="color:red; padding:20px;">Ошибка загрузки данных. Попробуйте позже.</div>';
+                    });
+            }
+
+            function parseCSVLine(line) {
+                const result = [];
+                let start = 0;
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    if (line[i] === '"') inQuotes = !inQuotes;
+                    else if (line[i] === ',' && !inQuotes) {
+                        result.push(line.substring(start, i));
+                        start = i + 1;
+                    }
+                }
+                result.push(line.substring(start));
+                return result;
+            }
+
+            function drawPieChart(counts, total, labels, userChoice) {
+                const ctx = canvas.getContext('2d');
+                const width = canvas.width;
+                const height = canvas.height;
+                const centerX = width / 2;
+                const centerY = height / 2;
+                const radius = Math.min(centerX, centerY) * 0.8;
+
+                ctx.clearRect(0, 0, width, height);
+
+                if (total === 0) {
+                    ctx.font = '12px Montserrat';
+                    ctx.fillStyle = '#396688';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Нет данных', centerX, centerY);
+                    legendDiv.innerHTML = '<div style="padding: 10px;">Пока никто не ответил</div>';
+                    return;
+                }
+
+                const colors = ['#4D91BE', '#396688', '#C69977', '#E4DACD'];
+                let startAngle = 0;
+                const legendItems = [];
+
+                for (let i = 0; i < counts.length; i++) {
+                    const count = counts[i];
+                    const percent = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
+                    const sliceAngle = (count / total) * 2 * Math.PI;
+
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+                    ctx.closePath();
+                    ctx.fillStyle = colors[i % colors.length];
+                    ctx.fill();
+
+                    legendItems.push({
+                        label: labels[i],
+                        count: count,
+                        percent: percent,
+                        color: colors[i % colors.length],
+                        isUserChoice: (userChoice === labels[i])
+                    });
+
+                    startAngle += sliceAngle;
+                }
+
+                legendDiv.innerHTML = '';
+                legendItems.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'legend-item' + (item.isUserChoice ? ' user-choice' : '');
+                    
+                    const colorSpan = document.createElement('span');
+                    colorSpan.className = 'legend-color';
+                    colorSpan.style.backgroundColor = item.color;
+                    
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'legend-text';
+                    textSpan.textContent = item.label.length > 60 ? item.label.substring(0, 60) + '…' : item.label;
+                    
+                    const percentSpan = document.createElement('span');
+                    percentSpan.className = 'legend-percent';
+                    percentSpan.textContent = `${item.percent}% (${item.count})`;
+                    
+                    itemDiv.appendChild(colorSpan);
+                    itemDiv.appendChild(textSpan);
+                    itemDiv.appendChild(percentSpan);
+                    
+                    if (item.isUserChoice) {
+                        const badge = document.createElement('span');
+                        badge.className = 'user-badge';
+                        badge.textContent = 'Твой вариант';
+                        itemDiv.appendChild(badge);
+                    }
+                    
+                    legendDiv.appendChild(itemDiv);
+                });
+            }
+
+            if (voted) {
+                loadStats();
+            }
+        })();
+    </script>
+</body>
+</html>
